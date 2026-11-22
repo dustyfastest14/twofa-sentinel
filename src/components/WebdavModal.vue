@@ -5,6 +5,7 @@ import InputText from 'primevue/inputtext'
 import Password from 'primevue/password'
 import Button from 'primevue/button'
 import { useToast } from 'primevue/usetoast'
+import { useConfirm } from 'primevue/useconfirm'
 import { useTokenStore } from '@/stores/tokenStore.js'
 
 const props = defineProps({
@@ -18,6 +19,7 @@ const emit = defineEmits(['update:visible'])
 
 const store = useTokenStore()
 const toast = useToast()
+const confirm = useConfirm()
 
 const webdavConfig = ref({
   url: '',
@@ -116,8 +118,9 @@ async function downloadFromWebdav() {
 
     if (resp.status >= 200 && resp.status < 300) {
       const text = await resp.text()
-      const count = store.importTokens(text, false)
-      toast.add({ severity: 'success', summary: '恢复成功', detail: `已从云端完整拉取 ${count} 个令牌`, life: 3000 })
+      // 覆盖式恢复:用云端数据替换本地全部令牌
+      const count = store.importTokens(text, true)
+      toast.add({ severity: 'success', summary: '恢复成功', detail: `已从云端完整恢复 ${count} 个令牌(覆盖本地)`, life: 3000 })
       emit('update:visible', false)
     } else if (resp.status === 404) {
       throw new Error('云端暂无备份文件，请先点击【立即备份到云盘】')
@@ -130,6 +133,33 @@ async function downloadFromWebdav() {
   } finally {
     isSyncing.value = false
   }
+}
+
+// 带确认的恢复入口:覆盖会丢失本地独有的令牌
+function confirmDownload(event) {
+  if (!webdavConfig.value.url) {
+    toast.add({ severity: 'warn', summary: '提示', detail: '请先填写 WebDAV 服务器地址', life: 3000 })
+    return
+  }
+  confirm.require({
+    target: event && event.currentTarget,
+    message: '从云端恢复将用云端备份覆盖本地全部令牌，本地独有的令牌会丢失。确定继续吗？',
+    icon: 'pi pi-exclamation-triangle',
+    rejectProps: {
+      label: '取消',
+      severity: 'secondary',
+      text: true,
+      size: 'small'
+    },
+    acceptProps: {
+      label: '覆盖恢复',
+      severity: 'danger',
+      size: 'small'
+    },
+    accept: () => {
+      downloadFromWebdav()
+    }
+  })
 }
 </script>
 
@@ -206,7 +236,7 @@ async function downloadFromWebdav() {
           icon="pi pi-cloud-download"
           class="cyber-download-btn"
           :loading="isSyncing"
-          @click="downloadFromWebdav"
+          @click="confirmDownload($event)"
           size="small"
         />
       </div>
