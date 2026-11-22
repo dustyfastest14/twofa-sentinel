@@ -2,6 +2,25 @@ import { defineStore } from 'pinia'
 
 const STORAGE_KEY = 'totp-tokens'
 
+/**
+ * Normalize an algorithm string to a canonical hyphenated form.
+ * Accepts 'SHA-1', 'SHA1', 'SHA-256', 'SHA256', 'SHA-512', 'SHA512'
+ * (case-insensitive) and falls back to 'SHA-1' when unknown.
+ */
+function normalizeAlgorithm(algo) {
+  const a = String(algo || 'SHA-1').toUpperCase().replace(/[-_]/g, '')
+  if (a === 'SHA256') return 'SHA-256'
+  if (a === 'SHA512') return 'SHA-512'
+  return 'SHA-1'
+}
+
+/**
+ * Normalize a secret: uppercase and strip whitespace.
+ */
+function normalizeSecret(secret) {
+  return String(secret || '').replace(/\s/g, '').toUpperCase()
+}
+
 export const useTokenStore = defineStore('tokens', {
   state: () => ({
     tokens: []
@@ -46,8 +65,8 @@ export const useTokenStore = defineStore('tokens', {
       const newToken = {
         id: crypto.randomUUID(),
         name: token.name || 'Unnamed',
-        secret: token.secret.replace(/\s/g, '').toUpperCase(),
-        algorithm: token.algorithm || 'SHA-1',
+        secret: normalizeSecret(token.secret),
+        algorithm: normalizeAlgorithm(token.algorithm),
         digits: token.digits || 6,
         period: token.period || 30,
         createdAt: Date.now()
@@ -63,9 +82,12 @@ export const useTokenStore = defineStore('tokens', {
     updateToken(id, updates) {
       const index = this.tokens.findIndex(t => t.id === id)
       if (index !== -1) {
-        // Normalize secret if provided
+        // Normalize secret and algorithm if provided
         if (updates.secret) {
-          updates.secret = updates.secret.replace(/\s/g, '').toUpperCase()
+          updates.secret = normalizeSecret(updates.secret)
+        }
+        if (updates.algorithm) {
+          updates.algorithm = normalizeAlgorithm(updates.algorithm)
         }
         this.tokens[index] = { ...this.tokens[index], ...updates }
         this.saveToStorage()
@@ -177,12 +199,13 @@ export const useTokenStore = defineStore('tokens', {
 
     /**
      * Import tokens from JSON string
-     * @returns {number} Number of tokens imported
+     * @param {boolean} replace - When true, replace all existing tokens
+     * @returns {number} Number of tokens imported (deduplicated)
      */
     importTokens(jsonString, replace = false) {
       try {
         const data = JSON.parse(jsonString)
-        
+
         let tokenList = null
         if (Array.isArray(data)) {
           tokenList = data
@@ -192,22 +215,31 @@ export const useTokenStore = defineStore('tokens', {
           throw new Error('Invalid import format: missing tokens array')
         }
 
+        // Build a dedupe key set from the tokens we already have
+        const existing = new Set(
+          (replace ? [] : this.tokens).map(t => `${normalizeSecret(t.secret)}|${t.name}`)
+        )
+
         if (replace) {
           this.tokens = []
         }
 
         let imported = 0
         for (const token of tokenList) {
-          if (token.secret) {
-            this.addToken({
-              name: token.name || 'Imported',
-              secret: token.secret,
-              algorithm: token.algorithm || 'SHA-1',
-              digits: token.digits || 6,
-              period: token.period || 30
-            })
-            imported++
-          }
+          if (!token.secret) continue
+          const secret = normalizeSecret(token.secret)
+          const name = token.name || 'Imported'
+          const key = `${secret}|${name}`
+          if (existing.has(key)) continue
+          existing.add(key)
+          this.addToken({
+            name,
+            secret,
+            algorithm: token.algorithm || 'SHA-1',
+            digits: token.digits || 6,
+            period: token.period || 30
+          })
+          imported++
         }
 
         return imported
@@ -217,22 +249,6 @@ export const useTokenStore = defineStore('tokens', {
       }
     },
 
-    /**
-     * Download tokens as a JSON file
-     */
-    downloadExport() {
-      const json = this.exportTokens()
-      const blob = new Blob([json], { type: 'application/json' })
-      const url = URL.createObjectURL(blob)
-      
-      const a = document.createElement('a')
-      a.href = url
-      a.download = `totp-backup-${new Date().toISOString().split('T')[0]}.json`
-      document.body.appendChild(a)
-      a.click()
-      document.body.removeChild(a)
-      URL.revokeObjectURL(url)
-    }
   }
 })
 

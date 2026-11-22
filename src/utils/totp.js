@@ -9,12 +9,16 @@ import { decode as base32Decode } from './base32.js'
  * Get the algorithm name for Web Crypto API
  */
 function getHashAlgorithm(algo) {
+  // Normalize: accept both hyphenated ('SHA-256', used by the manual form)
+  // and the standard otpauth URI form ('SHA256', used by QR scan/import),
+  // case-insensitively. Falls back to SHA-1 when unknown.
+  const normalized = String(algo || '').toUpperCase().replace(/[-_]/g, '')
   const algorithms = {
-    'SHA-1': 'SHA-1',
-    'SHA-256': 'SHA-256',
-    'SHA-512': 'SHA-512'
+    'SHA1': 'SHA-1',
+    'SHA256': 'SHA-256',
+    'SHA512': 'SHA-512'
   }
-  return algorithms[algo] || 'SHA-1'
+  return algorithms[normalized] || 'SHA-1'
 }
 
 /**
