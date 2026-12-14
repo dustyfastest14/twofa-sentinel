@@ -7,6 +7,7 @@ import Button from 'primevue/button'
 import { useToast } from 'primevue/usetoast'
 import { useConfirm } from 'primevue/useconfirm'
 import { useTokenStore } from '@/stores/tokenStore.js'
+import { useI18n } from '@/stores/localeStore.js'
 
 const props = defineProps({
   visible: {
@@ -20,6 +21,7 @@ const emit = defineEmits(['update:visible'])
 const store = useTokenStore()
 const toast = useToast()
 const confirm = useConfirm()
+const { t } = useI18n()
 
 const webdavConfig = ref({
   url: '',
@@ -58,7 +60,7 @@ function getAuthHeader() {
 
 async function uploadToWebdav() {
   if (!webdavConfig.value.url) {
-    toast.add({ severity: 'warn', summary: '提示', detail: '请先填写 WebDAV 服务器地址', life: 3000 })
+    toast.add({ severity: 'warn', summary: t('提示'), detail: t('请先填写 WebDAV 服务器地址'), life: 3000 })
     return
   }
   saveConfig()
@@ -82,13 +84,13 @@ async function uploadToWebdav() {
     })
 
     if (resp.status >= 200 && resp.status < 300) {
-      toast.add({ severity: 'success', summary: '云备份成功', detail: `已将 ${store.tokens.length} 个令牌安全同步到 WebDAV`, life: 3000 })
+      toast.add({ severity: 'success', summary: t('云备份成功'), detail: t('已将 {count} 个令牌安全同步到 WebDAV', { count: store.tokens.length }), life: 3000 })
     } else {
       const errText = await resp.text()
-      throw new Error(`HTTP ${resp.status}: ${errText || '上传失败'}`)
+      throw new Error(`HTTP ${resp.status}: ${errText || t('上传失败')}`)
     }
   } catch (err) {
-    toast.add({ severity: 'error', summary: '备份失败', detail: err.message || '网络或鉴权错误', life: 5000 })
+    toast.add({ severity: 'error', summary: t('备份失败'), detail: err.message || t('网络或鉴权错误'), life: 5000 })
   } finally {
     isSyncing.value = false
   }
@@ -96,7 +98,7 @@ async function uploadToWebdav() {
 
 async function downloadFromWebdav() {
   if (!webdavConfig.value.url) {
-    toast.add({ severity: 'warn', summary: '提示', detail: '请先填写 WebDAV 服务器地址', life: 3000 })
+    toast.add({ severity: 'warn', summary: t('提示'), detail: t('请先填写 WebDAV 服务器地址'), life: 3000 })
     return
   }
   saveConfig()
@@ -120,16 +122,16 @@ async function downloadFromWebdav() {
       const text = await resp.text()
       // 覆盖式恢复:用云端数据替换本地全部令牌
       const count = store.importTokens(text, true)
-      toast.add({ severity: 'success', summary: '恢复成功', detail: `已从云端完整恢复 ${count} 个令牌(覆盖本地)`, life: 3000 })
+      toast.add({ severity: 'success', summary: t('恢复成功'), detail: t('已从云端完整恢复 {count} 个令牌(覆盖本地)', { count }), life: 3000 })
       emit('update:visible', false)
     } else if (resp.status === 404) {
-      throw new Error('云端暂无备份文件，请先点击【立即备份到云盘】')
+      throw new Error(t('云端暂无备份文件，请先点击【立即备份到云盘】'))
     } else {
       const errText = await resp.text()
-      throw new Error(`HTTP ${resp.status}: ${errText || '下载失败'}`)
+      throw new Error(`HTTP ${resp.status}: ${errText || t('下载失败')}`)
     }
   } catch (err) {
-    toast.add({ severity: 'error', summary: '同步失败', detail: err.message || '网络或数据解析错误', life: 5000 })
+    toast.add({ severity: 'error', summary: t('同步失败'), detail: err.message || t('网络或数据解析错误'), life: 5000 })
   } finally {
     isSyncing.value = false
   }
@@ -138,21 +140,21 @@ async function downloadFromWebdav() {
 // 带确认的恢复入口:覆盖会丢失本地独有的令牌
 function confirmDownload(event) {
   if (!webdavConfig.value.url) {
-    toast.add({ severity: 'warn', summary: '提示', detail: '请先填写 WebDAV 服务器地址', life: 3000 })
+    toast.add({ severity: 'warn', summary: t('提示'), detail: t('请先填写 WebDAV 服务器地址'), life: 3000 })
     return
   }
   confirm.require({
     target: event && event.currentTarget,
-    message: '从云端恢复将用云端备份覆盖本地全部令牌，本地独有的令牌会丢失。确定继续吗？',
+    message: t('从云端恢复将用云端备份覆盖本地全部令牌，本地独有的令牌会丢失。确定继续吗？'),
     icon: 'pi pi-exclamation-triangle',
     rejectProps: {
-      label: '取消',
+      label: t('取消'),
       severity: 'secondary',
       text: true,
       size: 'small'
     },
     acceptProps: {
-      label: '覆盖恢复',
+      label: t('覆盖恢复'),
       severity: 'danger',
       size: 'small'
     },
@@ -173,39 +175,39 @@ function confirmDownload(event) {
     <template #header>
       <div class="dialog-title">
         <i class="pi pi-cloud"></i>
-        <span>WebDAV 跨端云备份</span>
+        <span>{{ t('WebDAV 跨端云备份') }}</span>
       </div>
     </template>
 
     <div class="webdav-box">
       <div class="form-group">
-        <label>WebDAV 服务器地址</label>
+        <label>{{ t('WebDAV 服务器地址') }}</label>
         <InputText
           v-model="webdavConfig.url"
           placeholder="例如：https://dav.jianguoyun.com/dav/"
           class="w-full"
           size="small"
         />
-        <span class="sub-hint">支持坚果云、Alist、群晖、Nextcloud 等标准 WebDAV</span>
+        <span class="sub-hint">{{ t('支持坚果云、Alist、群晖、Nextcloud 等标准 WebDAV') }}</span>
       </div>
 
       <div class="form-row">
         <div class="form-group flex-1">
-          <label>账号 / 邮箱</label>
+          <label>{{ t('账号 / 邮箱') }}</label>
           <InputText
             v-model="webdavConfig.username"
-            placeholder="账号 / 邮箱"
+            :placeholder="t('账号 / 邮箱')"
             class="w-full"
             size="small"
           />
         </div>
         <div class="form-group flex-1">
-          <label>密码 / 应用密码</label>
+          <label>{{ t('密码 / 应用密码') }}</label>
           <Password
             v-model="webdavConfig.password"
             :feedback="false"
             toggleMask
-            placeholder="WebDAV 密码"
+            :placeholder="t('WebDAV 密码')"
             class="w-full"
             size="small"
           />
@@ -213,7 +215,7 @@ function confirmDownload(event) {
       </div>
 
       <div class="form-group">
-        <label>备份路径</label>
+        <label>{{ t('备份路径') }}</label>
         <InputText
           v-model="webdavConfig.filePath"
           placeholder="/twofa_backup.json"
@@ -224,7 +226,7 @@ function confirmDownload(event) {
 
       <div class="btn-group">
         <Button
-          label="立即备份至云盘 (上传)"
+          :label="t('立即备份至云盘 (上传)')"
           icon="pi pi-cloud-upload"
           class="cyber-upload-btn"
           :loading="isSyncing"
@@ -232,7 +234,7 @@ function confirmDownload(event) {
           size="small"
         />
         <Button
-          label="从云盘恢复数据 (下载)"
+          :label="t('从云盘恢复数据 (下载)')"
           icon="pi pi-cloud-download"
           class="cyber-download-btn"
           :loading="isSyncing"
@@ -243,7 +245,7 @@ function confirmDownload(event) {
 
       <div class="security-card">
         <i class="pi pi-lock"></i>
-        <p>配置仅保存在本地设备中。直连穿透由 Cloudflare Edge 安全代理，不落地存储任何密钥。</p>
+        <p>{{ t('配置仅保存在本地设备中。直连穿透由 Cloudflare Edge 安全代理，不落地存储任何密钥。') }}</p>
       </div>
     </div>
   </Dialog>

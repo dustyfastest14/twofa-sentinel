@@ -2,6 +2,7 @@
 import { toRef } from 'vue'
 import Drawer from 'primevue/drawer'
 import Button from 'primevue/button'
+import { useI18n } from '@/stores/localeStore.js'
 
 const props = defineProps({
   visible: {
@@ -11,6 +12,7 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['update:visible'])
+const { t } = useI18n()
 
 function closeDrawer() {
   emit('update:visible', false)
@@ -33,7 +35,7 @@ function closeDrawer() {
         rounded
         class="close-btn"
         @click="closeDrawer"
-        aria-label="关闭"
+        :aria-label="t('关闭')"
       />
 
       <div class="about-logo">
@@ -43,28 +45,28 @@ function closeDrawer() {
         <h2>2FA SENTINEL</h2>
         <span class="version-tag">v2.0 // WebDAV Edition</span>
       </div>
-      
+
       <p class="about-description">
-        一个现代极客风、高安全隐私的 2FA 身份验证器，完全在您的浏览器本地离线生成基于时间的一次性密码 (TOTP)，并支持 WebDAV 云端一键备份。
+        {{ t('一个现代极客风、高安全隐私的 2FA 身份验证器，完全在您的浏览器本地离线生成基于时间的一次性密码 (TOTP)，并支持 WebDAV 云端一键备份。') }}
       </p>
-      
+
       <div class="about-features">
-        <h3>核心特性</h3>
+        <h3>{{ t('核心特性') }}</h3>
         <ul>
-          <li><i class="pi pi-lock"></i> 100% 离线计算</li>
-          <li><i class="pi pi-cloud"></i> WebDAV 跨端同步</li>
-          <li><i class="pi pi-camera"></i> 二维码极速扫码</li>
-          <li><i class="pi pi-share-alt"></i> 单条导出 (二维码/URI)</li>
-          <li><i class="pi pi-download"></i> 批量多选自由导出</li>
-          <li><i class="pi pi-shield"></i> 本地持久化储存</li>
-          <li><i class="pi pi-mobile"></i> 支持全平台 PWA</li>
+          <li><i class="pi pi-lock"></i> {{ t('100% 离线计算') }}</li>
+          <li><i class="pi pi-cloud"></i> {{ t('WebDAV 跨端同步') }}</li>
+          <li><i class="pi pi-camera"></i> {{ t('二维码极速扫码') }}</li>
+          <li><i class="pi pi-share-alt"></i> {{ t('单条导出 (二维码/URI)') }}</li>
+          <li><i class="pi pi-download"></i> {{ t('批量多选自由导出') }}</li>
+          <li><i class="pi pi-shield"></i> {{ t('本地持久化储存') }}</li>
+          <li><i class="pi pi-mobile"></i> {{ t('支持全平台 PWA') }}</li>
         </ul>
       </div>
-      
+
       <div class="about-security">
         <i class="pi pi-verified"></i>
         <p>
-          零知识架构：所有密钥与令牌均安全留存于本地设备，绝不向任何第三方服务上报私密数据。
+          {{ t('零知识架构：所有密钥与令牌均安全留存于本地设备，绝不向任何第三方服务上报私密数据。') }}
         </p>
       </div>
     </div>

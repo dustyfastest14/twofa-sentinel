@@ -1,8 +1,10 @@
 <script setup>
-import { ref, watch } from 'vue'
+import { ref, computed, watch } from 'vue'
 import InputText from 'primevue/inputtext'
 import Select from 'primevue/select'
 import Button from 'primevue/button'
+import { useTokenStore } from '@/stores/tokenStore.js'
+import { useI18n } from '@/stores/localeStore.js'
 
 const props = defineProps({
   visible: {
@@ -11,7 +13,10 @@ const props = defineProps({
   }
 })
 
-const emit = defineEmits(['save', 'update:visible'])
+const emit = defineEmits(['save', 'update:visible', 'filter-group'])
+
+const store = useTokenStore()
+const { t } = useI18n()
 
 // Form data
 const tokenForm = ref({
@@ -19,25 +24,26 @@ const tokenForm = ref({
   secret: '',
   algorithm: 'SHA-1',
   digits: 6,
-  period: 30
+  period: 30,
+  group: ''
 })
 
-// Dropdown options
-const algorithms = [
-  { label: 'SHA-1 (推荐/默认)', value: 'SHA-1' },
+// Dropdown options (reactive to locale)
+const algorithms = computed(() => [
+  { label: t('SHA-1 (推荐/默认)'), value: 'SHA-1' },
   { label: 'SHA-256', value: 'SHA-256' },
   { label: 'SHA-512', value: 'SHA-512' }
-]
+])
 
-const digitsOptions = [
-  { label: '6 位数字 (标准)', value: 6 },
-  { label: '8 位数字', value: 8 }
-]
+const digitsOptions = computed(() => [
+  { label: t('6 位数字 (标准)'), value: 6 },
+  { label: t('8 位数字'), value: 8 }
+])
 
-const periodOptions = [
-  { label: '30 秒 (标准)', value: 30 },
-  { label: '60 秒', value: 60 }
-]
+const periodOptions = computed(() => [
+  { label: t('30 秒 (标准)'), value: 30 },
+  { label: t('60 秒'), value: 60 }
+])
 
 const isValid = ref(false)
 
@@ -45,14 +51,31 @@ watch(tokenForm, () => {
   isValid.value = tokenForm.value.name.trim() !== '' && tokenForm.value.secret.trim() !== ''
 }, { deep: true })
 
+// Group list (deduplicated from tokens)
+const groupOptions = computed(() => store.groupList.map(g => ({ label: g, value: g })))
+
+// Sidebar group filter state
+const activeGroup = ref(null)
+const filterOptions = computed(() => [
+  { label: t('全部'), value: null },
+  ...store.groupList.map(g => ({ label: `${g} (${store.groupCount(g)})`, value: g }))
+])
+
+function selectFilter(group) {
+  activeGroup.value = group
+  emit('filter-group', group)
+}
+
 function handleSubmit() {
   if (!isValid.value) return
 
   const normalizedSecret = tokenForm.value.secret.toUpperCase().replace(/\s/g, '')
+  const group = tokenForm.value.group.trim()
 
   emit('save', {
     ...tokenForm.value,
-    secret: normalizedSecret
+    secret: normalizedSecret,
+    group
   })
 
   tokenForm.value = {
@@ -60,7 +83,8 @@ function handleSubmit() {
     secret: '',
     algorithm: 'SHA-1',
     digits: 6,
-    period: 30
+    period: 30,
+    group: ''
   }
 
   if (window.innerWidth <= 1024) {
@@ -78,7 +102,7 @@ function closeSidebar() {
     <div class="sidenav-header">
       <div class="header-title-box">
         <span class="cyber-dot"></span>
-        <span class="header-title">添加新身份令牌</span>
+        <span class="header-title">{{ t('添加新身份令牌') }}</span>
       </div>
       <Button
         icon="pi pi-times"
@@ -90,10 +114,25 @@ function closeSidebar() {
       />
     </div>
 
+    <!-- Group filter sidebar list -->
+    <div class="group-filter">
+      <div class="group-filter-title">{{ t('分组') }}</div>
+      <button
+        v-for="opt in filterOptions"
+        :key="opt.value ?? 'all'"
+        class="group-filter-item"
+        :class="{ active: activeGroup === opt.value }"
+        @click="selectFilter(opt.value)"
+      >
+        <i class="pi" :class="opt.value === null ? 'pi-th-large' : 'pi-folder'"></i>
+        <span>{{ opt.label }}</span>
+      </button>
+    </div>
+
     <form @submit.prevent="handleSubmit" class="token-form">
       <div class="form-section">
         <label for="token-name" class="form-label">
-          <i class="pi pi-tag"></i> 令牌名称
+          <i class="pi pi-tag"></i> {{ t('令牌名称') }}
         </label>
         <InputText
           id="token-name"
@@ -101,13 +140,13 @@ function closeSidebar() {
           class="w-full"
           size="small"
           autocomplete="off"
-          placeholder="例如：GitHub (work), Google"
+          :placeholder="t('例如：GitHub (work), Google')"
         />
       </div>
 
       <div class="form-section">
         <label for="token-secret" class="form-label">
-          <i class="pi pi-key"></i> 密钥 (Secret Key)
+          <i class="pi pi-key"></i> {{ t('密钥 (Secret Key)') }}
         </label>
         <InputText
           id="token-secret"
@@ -115,13 +154,13 @@ function closeSidebar() {
           class="w-full secret-input"
           size="small"
           autocomplete="off"
-          placeholder="例如：JBSWY3DPEHPK3PXP"
+          placeholder="JBSWY3DPEHPK3PXP"
         />
       </div>
 
       <div class="form-section">
         <label for="algorithm" class="form-label">
-          <i class="pi pi-cog"></i> 加密算法
+          <i class="pi pi-cog"></i> {{ t('加密算法') }}
         </label>
         <Select
           id="algorithm"
@@ -136,7 +175,7 @@ function closeSidebar() {
 
       <div class="form-row">
         <div class="form-section flex-1">
-          <label for="digits" class="form-label">位数</label>
+          <label for="digits" class="form-label">{{ t('位数') }}</label>
           <Select
             id="digits"
             v-model="tokenForm.digits"
@@ -149,7 +188,7 @@ function closeSidebar() {
         </div>
 
         <div class="form-section flex-1">
-          <label for="period" class="form-label">周期</label>
+          <label for="period" class="form-label">{{ t('周期') }}</label>
           <Select
             id="period"
             v-model="tokenForm.period"
@@ -162,9 +201,26 @@ function closeSidebar() {
         </div>
       </div>
 
+      <div class="form-section">
+        <label for="group" class="form-label">
+          <i class="pi pi-folder"></i> {{ t('分组') }}
+        </label>
+        <Select
+          id="group"
+          v-model="tokenForm.group"
+          :options="groupOptions"
+          optionLabel="label"
+          optionValue="value"
+          editable
+          :placeholder="t('选择或输入新分组')"
+          class="w-full"
+          size="small"
+        />
+      </div>
+
       <Button
         type="submit"
-        label="确认添加令牌"
+        :label="t('确认添加令牌')"
         icon="pi pi-plus"
         class="w-full submit-btn"
         size="small"
@@ -173,7 +229,7 @@ function closeSidebar() {
 
       <div class="security-banner">
         <i class="pi pi-shield"></i>
-        <p><strong>隐私声明：</strong>全部密钥经由本地 Web Crypto API 独立处理，绝不上报云端，安全可靠。</p>
+        <p><strong>{{ t('隐私声明：') }}</strong>{{ t('全部密钥经由本地 Web Crypto API 独立处理，绝不上报云端，安全可靠。') }}</p>
       </div>
     </form>
   </aside>
@@ -200,6 +256,56 @@ function closeSidebar() {
   justify-content: space-between;
   padding: 1.25rem 1.5rem;
   border-bottom: 1px solid var(--border);
+}
+
+/* Group filter sidebar list */
+.group-filter {
+  padding: 1rem 1.5rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.group-filter-title {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-faint);
+  margin-bottom: 0.35rem;
+}
+
+.group-filter-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  text-align: left;
+  padding: 0.5rem 0.7rem;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.group-filter-item:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.group-filter-item.active {
+  background: rgba(14, 165, 233, 0.12);
+  border-color: rgba(56, 189, 248, 0.35);
+  color: #38bdf8;
+  font-weight: 600;
+}
+
+.group-filter-item i {
+  font-size: 0.8rem;
+  color: #38bdf8;
 }
 
 .header-title-box {

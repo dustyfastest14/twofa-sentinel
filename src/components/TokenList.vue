@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import TokenCard from './TokenCard.vue'
 import Button from 'primevue/button'
+import { useI18n } from '@/stores/localeStore.js'
 
 const props = defineProps({
   tokens: {
@@ -11,6 +12,7 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['edit', 'delete', 'export', 'add-token', 'scan-qr'])
+const { t } = useI18n()
 
 const hasTokens = computed(() => props.tokens.length > 0)
 </script>
@@ -34,19 +36,19 @@ const hasTokens = computed(() => props.tokens.length > 0)
           <div class="radar-sweep"></div>
           <i class="pi pi-shield"></i>
         </div>
-        <h3 class="empty-title">安全库就绪 · 暂无令牌</h3>
-        <p class="empty-description">点击添加或扫描二维码，录入您的首个动态 2FA 令牌</p>
-        
+        <h3 class="empty-title">{{ t('安全库就绪 · 暂无令牌') }}</h3>
+        <p class="empty-description">{{ t('点击添加或扫描二维码，录入您的首个动态 2FA 令牌') }}</p>
+
         <div class="empty-actions mobile-only">
           <Button
-            label="手动录入令牌"
+            :label="t('手动录入令牌')"
             icon="pi pi-plus"
             size="small"
             class="cyber-empty-btn"
             @click="emit('add-token')"
           />
           <Button
-            label="扫描 2FA 二维码"
+            :label="t('扫描 2FA 二维码')"
             icon="pi pi-camera"
             severity="secondary"
             outlined

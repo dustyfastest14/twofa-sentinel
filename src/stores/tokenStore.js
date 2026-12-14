@@ -28,7 +28,15 @@ export const useTokenStore = defineStore('tokens', {
 
   getters: {
     tokenCount: (state) => state.tokens.length,
-    getTokenById: (state) => (id) => state.tokens.find(t => t.id === id)
+    getTokenById: (state) => (id) => state.tokens.find(t => t.id === id),
+    groupList: (state) => {
+      const groups = new Set()
+      for (const t of state.tokens) {
+        if (t.group && t.group.trim()) groups.add(t.group.trim())
+      }
+      return [...groups]
+    },
+    groupCount: (state) => (group) => state.tokens.filter(t => (t.group || '').trim() === group).length
   },
 
   actions: {
@@ -69,6 +77,7 @@ export const useTokenStore = defineStore('tokens', {
         algorithm: normalizeAlgorithm(token.algorithm),
         digits: token.digits || 6,
         period: token.period || 30,
+        group: token.group || '',
         createdAt: Date.now()
       }
       this.tokens.push(newToken)
@@ -173,7 +182,8 @@ export const useTokenStore = defineStore('tokens', {
           secret: t.secret,
           algorithm: t.algorithm,
           digits: t.digits,
-          period: t.period
+          period: t.period,
+          group: t.group || ''
         }))
       }
       return JSON.stringify(exportData, null, 2)
@@ -237,7 +247,8 @@ export const useTokenStore = defineStore('tokens', {
             secret,
             algorithm: token.algorithm || 'SHA-1',
             digits: token.digits || 6,
-            period: token.period || 30
+            period: token.period || 30,
+            group: token.group || ''
           })
           imported++
         }

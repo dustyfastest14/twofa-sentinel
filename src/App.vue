@@ -1,7 +1,8 @@
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useTokenStore } from '@/stores/tokenStore.js'
 import { useThemeStore } from '@/stores/themeStore.js'
+import { useLocaleStore, useI18n } from '@/stores/localeStore.js'
 import { useConfirm } from 'primevue/useconfirm'
 import { useToast } from 'primevue/usetoast'
 import { useRegisterSW } from 'virtual:pwa-register/vue'
@@ -18,6 +19,8 @@ import ExportModal from '@/components/ExportModal.vue'
 
 const store = useTokenStore()
 const themeStore = useThemeStore()
+const localeStore = useLocaleStore()
+const { t } = useI18n()
 const confirm = useConfirm()
 const toast = useToast()
 
@@ -55,8 +58,8 @@ async function installApp() {
   if (outcome === 'accepted') {
     toast.add({
       severity: 'success',
-      summary: '安装成功',
-      detail: '2FA Sentinel 已成功安装为本地独立应用',
+      summary: t('安装成功'),
+      detail: t('2FA Sentinel 已成功安装为本地独立应用'),
       life: 3000
     })
   }
@@ -80,6 +83,14 @@ const mobileMenuRef = ref(null)
 const showExportModal = ref(false)
 const exportTargetToken = ref(null)
 
+// Group filtering state (null = all groups)
+const activeGroup = ref(null)
+
+const filteredTokens = computed(() => {
+  if (!activeGroup.value) return store.tokens
+  return store.tokens.filter((tk) => (tk.group || '').trim() === activeGroup.value)
+})
+
 function handleSingleExport(token) {
   exportTargetToken.value = token
   showExportModal.value = true
@@ -89,8 +100,8 @@ function handleBatchExport() {
   if (store.tokens.length === 0) {
     toast.add({
       severity: 'info',
-      summary: '提示',
-      detail: '当前没有可以导出的令牌',
+      summary: t('提示'),
+      detail: t('当前没有可以导出的令牌'),
       life: 3000
     })
     return
@@ -107,6 +118,10 @@ function handleScanQr() {
   mobileMenuRef.value?.openQrScanner()
 }
 
+function handleFilterGroup(group) {
+  activeGroup.value = group
+}
+
 function updateOnlineStatus() {
   isOnline.value = navigator.onLine
 }
@@ -114,6 +129,7 @@ function updateOnlineStatus() {
 onMounted(() => {
   store.loadFromStorage()
   themeStore.init()
+  localeStore.init()
   window.addEventListener('online', updateOnlineStatus)
   window.addEventListener('offline', updateOnlineStatus)
   window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt)
@@ -136,8 +152,8 @@ function handleSaveToken(tokenData) {
   store.addToken(tokenData)
   toast.add({
     severity: 'success',
-    summary: '添加成功',
-    detail: `已成功录入 ${tokenData.name}`,
+    summary: t('添加成功'),
+    detail: t('已成功录入 {name}', { name: tokenData.name }),
     life: 3000
   })
   sidebarVisible.value = false
@@ -146,16 +162,16 @@ function handleSaveToken(tokenData) {
 function handleDeleteToken({ token, event }) {
   confirm.require({
     target: event.currentTarget,
-    message: `确定要移除 "${token.name}" 吗？`,
+    message: t('确定要移除 "{name}" 吗？', { name: token.name }),
     icon: 'pi pi-exclamation-triangle',
     rejectProps: {
-      label: '取消',
+      label: t('取消'),
       severity: 'secondary',
       text: true,
       size: 'small'
     },
     acceptProps: {
-      label: '确定移除',
+      label: t('确定移除'),
       severity: 'danger',
       size: 'small'
     },
@@ -163,8 +179,8 @@ function handleDeleteToken({ token, event }) {
       store.deleteToken(token.id)
       toast.add({
         severity: 'success',
-        summary: '删除成功',
-        detail: `已移除 ${token.name}`,
+        summary: t('删除成功'),
+        detail: t('已移除 {name}', { name: token.name }),
         life: 3000
       })
     }
@@ -175,8 +191,8 @@ function handleDeleteAll(event) {
   if (store.tokens.length === 0) {
     toast.add({
       severity: 'info',
-      summary: '提示',
-      detail: '暂无令牌可删除',
+      summary: t('提示'),
+      detail: t('暂无令牌可删除'),
       life: 3000
     })
     return
@@ -184,16 +200,16 @@ function handleDeleteAll(event) {
 
   confirm.require({
     target: event.currentTarget,
-    message: `确定要彻底清空全部 ${store.tokens.length} 个令牌？此操作不可撤销！`,
+    message: t('确定要彻底清空全部 {count} 个令牌？此操作不可撤销！', { count: store.tokens.length }),
     icon: 'pi pi-exclamation-triangle',
     rejectProps: {
-      label: '取消',
+      label: t('取消'),
       severity: 'secondary',
       text: true,
       size: 'small'
     },
     acceptProps: {
-      label: '彻底清空',
+      label: t('彻底清空'),
       severity: 'danger',
       size: 'small'
     },
@@ -202,8 +218,8 @@ function handleDeleteAll(event) {
       store.deleteAllTokens()
       toast.add({
         severity: 'success',
-        summary: '清空成功',
-        detail: `已清空 ${count} 个令牌`,
+        summary: t('清空成功'),
+        detail: t('已清空 {count} 个令牌', { count }),
         life: 3000
       })
     }
@@ -214,8 +230,8 @@ function handleExport() {
   if (store.tokens.length === 0) {
     toast.add({
       severity: 'info',
-      summary: '提示',
-      detail: '当前没有可以导出的令牌',
+      summary: t('提示'),
+      detail: t('当前没有可以导出的令牌'),
       life: 3000
     })
     return
@@ -224,8 +240,8 @@ function handleExport() {
   store.downloadExport()
   toast.add({
     severity: 'success',
-    summary: '导出成功',
-    detail: `已导出 ${store.tokens.length} 个令牌备份`,
+    summary: t('导出成功'),
+    detail: t('已导出 {count} 个令牌备份', { count: store.tokens.length }),
     life: 3000
   })
 }
@@ -247,12 +263,12 @@ function handleExport() {
         <div class="pwa-banner-content">
           <i class="pi pi-download"></i>
           <div class="pwa-banner-text">
-            <strong>安装 2FA Sentinel PWA 独立应用</strong>
-            <span>支持完全离线在本地安全运行</span>
+            <strong>{{ t('安装 2FA Sentinel PWA 独立应用') }}</strong>
+            <span>{{ t('支持完全离线在本地安全运行') }}</span>
           </div>
         </div>
         <div class="pwa-banner-actions">
-          <Button label="立即安装" size="small" @click="installApp" />
+          <Button :label="t('立即安装')" size="small" @click="installApp" />
           <Button icon="pi pi-times" text rounded size="small" @click="dismissInstallBanner" />
         </div>
       </div>
@@ -275,6 +291,7 @@ function handleExport() {
       <Sidenav
         v-model:visible="sidebarVisible"
         @save="handleSaveToken"
+        @filter-group="handleFilterGroup"
       />
 
       <main class="app-main">
@@ -284,12 +301,12 @@ function handleExport() {
               <span class="live-dot"></span>
               <span>ZERO-KNOWLEDGE AUTH ENGINE</span>
             </div>
-            <h2 class="page-title">动态身份令牌</h2>
-            <p class="page-subtitle">RFC 6238 TOTP 纯本地高安全计算引擎 · 支持 WebDAV 云备份</p>
+            <h2 class="page-title">{{ t('动态身份令牌') }}</h2>
+            <p class="page-subtitle">{{ t('RFC 6238 TOTP 纯本地高安全计算引擎 · 支持 WebDAV 云备份') }}</p>
           </div>
 
           <TokenList
-            :tokens="store.tokens"
+            :tokens="filteredTokens"
             @delete="handleDeleteToken"
             @export="handleSingleExport"
             @add-token="openSidebar"

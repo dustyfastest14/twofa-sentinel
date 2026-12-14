@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { useTokenStore } from '@/stores/tokenStore.js'
 import { useToast } from 'primevue/usetoast'
 import { eventBus } from '@/utils/eventBus.js'
+import { useI18n } from '@/stores/localeStore.js'
 import SpeedDial from 'primevue/speeddial'
 import Dialog from 'primevue/dialog'
 import { QrcodeStream } from 'vue-qrcode-reader'
@@ -12,6 +13,7 @@ const emit = defineEmits(['open-sidebar', 'export', 'clear-all'])
 
 const store = useTokenStore()
 const toast = useToast()
+const { t } = useI18n()
 
 // QR Scanner state
 const showQrScanner = ref(false)
@@ -23,42 +25,42 @@ const showWebdavModal = ref(false)
 // SpeedDial menu items
 const speedDialItems = [
   {
-    label: 'WebDAV 云备份',
+    label: t('WebDAV 云备份'),
     icon: 'pi pi-cloud',
     command: () => {
       showWebdavModal.value = true
     }
   },
   {
-    label: '清空所有',
+    label: t('清空所有'),
     icon: 'pi pi-trash',
     command: (e) => {
       emit('clear-all', e.originalEvent)
     }
   },
   {
-    label: '批量导出',
+    label: t('批量导出'),
     icon: 'pi pi-download',
     command: () => {
       emit('export')
     }
   },
   {
-    label: '导入 JSON',
+    label: t('导入 JSON'),
     icon: 'pi pi-upload',
     command: () => {
       eventBus.emit('trigger-import')
     }
   },
   {
-    label: '扫描二维码',
+    label: t('扫描二维码'),
     icon: 'pi pi-camera',
     command: () => {
       openQrScanner()
     }
   },
   {
-    label: '添加令牌',
+    label: t('添加令牌'),
     icon: 'pi pi-plus',
     command: () => {
       emit('open-sidebar')
@@ -84,40 +86,40 @@ defineExpose({
 function onQrDecode(detectedCodes) {
   try {
     if (!detectedCodes || !Array.isArray(detectedCodes) || detectedCodes.length === 0) {
-      throw new Error('未检测到有效的二维码')
+      throw new Error(t('未检测到有效的二维码'))
     }
-    
+
     const qrCodeString = detectedCodes[0].rawValue
     if (!qrCodeString || typeof qrCodeString !== 'string') {
-      throw new Error('二维码格式不正确')
+      throw new Error(t('二维码格式不正确'))
     }
-    
+
     const url = new URL(qrCodeString)
-    
+
     if (url.protocol !== 'otpauth:') {
-      throw new Error('无效的二维码：必须是 2FA 身份验证器二维码 (otpauth://)')
+      throw new Error(t('无效的二维码：必须是 2FA 身份验证器二维码 (otpauth://)'))
     }
-    
+
     const type = url.hostname
     if (type !== 'totp') {
-      throw new Error('当前仅支持 TOTP 算法。')
+      throw new Error(t('当前仅支持 TOTP 算法。'))
     }
-    
+
     const label = decodeURIComponent(url.pathname.slice(1))
     const params = url.searchParams
-    
+
     const secret = params.get('secret')
     if (!secret) {
-      throw new Error('二维码中未包含密钥 (Secret)。')
+      throw new Error(t('二维码中未包含密钥 (Secret)。'))
     }
-    
+
     const issuer = params.get('issuer')
     const algorithm = params.get('algorithm') || 'SHA-1'
     const digits = parseInt(params.get('digits') || '6', 10)
     const period = parseInt(params.get('period') || '30', 10)
-    
+
     const name = issuer ? `${issuer} (${label.replace(issuer + ':', '')})` : label
-    
+
     store.addToken({
       name: name.trim(),
       secret: secret.toUpperCase(),
@@ -125,27 +127,27 @@ function onQrDecode(detectedCodes) {
       digits,
       period
     })
-    
+
     toast.add({
       severity: 'success',
-      summary: '添加成功',
-      detail: `已通过二维码成功添加 ${name}`,
+      summary: t('添加成功'),
+      detail: t('已通过二维码成功添加 {name}', { name }),
       life: 3000
     })
-    
+
     closeQrScanner()
   } catch (error) {
     toast.add({
       severity: 'error',
-      summary: '无效二维码',
-      detail: error.message || '无法解析此二维码',
+      summary: t('无效二维码'),
+      detail: error.message || t('无法解析此二维码'),
       life: 5000
     })
   }
 }
 
 function onQrError(error) {
-  qrScannerError.value = error.message || '相机权限被拒绝或不可用'
+  qrScannerError.value = error.message || t('相机权限被拒绝或不可用')
 }
 </script>
 
@@ -161,7 +163,7 @@ function onQrError(error) {
     <template #header>
       <div class="qr-dialog-header">
         <i class="pi pi-camera"></i>
-        <span>扫描 2FA 二维码</span>
+        <span>{{ t('扫描 2FA 二维码') }}</span>
       </div>
     </template>
     
@@ -186,10 +188,10 @@ function onQrError(error) {
       </p>
       
       <div class="qr-disclaimer">
-        <p class="qr-hint">将摄像头对准身份验证器二维码</p>
+        <p class="qr-hint">{{ t('将摄像头对准身份验证器二维码') }}</p>
         <p class="qr-privacy">
           <i class="pi pi-lock"></i>
-          图像仅在本地浏览器解析，绝不上报服务器。
+          {{ t('图像仅在本地浏览器解析，绝不上报服务器。') }}
         </p>
       </div>
     </div>

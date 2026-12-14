@@ -4,6 +4,7 @@ import Dialog from 'primevue/dialog'
 import Button from 'primevue/button'
 import { useToast } from 'primevue/usetoast'
 import { useTokenStore } from '@/stores/tokenStore.js'
+import { useI18n } from '@/stores/localeStore.js'
 import QRCode from 'qrcode'
 
 const props = defineProps({
@@ -22,6 +23,7 @@ const emit = defineEmits(['update:visible'])
 
 const store = useTokenStore()
 const toast = useToast()
+const { t } = useI18n()
 
 const selectedIds = ref([])
 const singleQrDataUrl = ref('')
@@ -112,8 +114,8 @@ function copySingleUri() {
   navigator.clipboard.writeText(singleUri.value)
   toast.add({
     severity: 'success',
-    summary: '已复制链接',
-    detail: 'otpauth:// 协议 URI 已复制到剪贴板',
+    summary: t('已复制链接'),
+    detail: t('otpauth:// 协议 URI 已复制到剪贴板'),
     life: 2500
   })
 }
@@ -130,8 +132,8 @@ function downloadSingleJson() {
   )
   toast.add({
     severity: 'success',
-    summary: '导出成功',
-    detail: `已导出令牌「${props.singleToken.name}」`,
+    summary: t('导出成功'),
+    detail: t('已导出令牌「{name}」', { name: props.singleToken.name }),
     life: 2500
   })
 }
@@ -141,8 +143,8 @@ function downloadBatchJson() {
   if (selectedIds.value.length === 0) {
     toast.add({
       severity: 'warn',
-      summary: '提示',
-      detail: '请至少选择一个要导出的令牌',
+      summary: t('提示'),
+      detail: t('请至少选择一个要导出的令牌'),
       life: 2500
     })
     return
@@ -157,8 +159,8 @@ function downloadBatchJson() {
   )
   toast.add({
     severity: 'success',
-    summary: '批量导出成功',
-    detail: `已导出 ${selectedTokens.length} 个令牌备份`,
+    summary: t('批量导出成功'),
+    detail: t('已导出 {count} 个令牌备份', { count: selectedTokens.length }),
     life: 3000
   })
   emit('update:visible', false)
@@ -169,8 +171,8 @@ function copyBatchUris() {
   if (selectedIds.value.length === 0) {
     toast.add({
       severity: 'warn',
-      summary: '提示',
-      detail: '请至少选择一个令牌',
+      summary: t('提示'),
+      detail: t('请至少选择一个令牌'),
       life: 2500
     })
     return
@@ -183,8 +185,8 @@ function copyBatchUris() {
   navigator.clipboard.writeText(uris)
   toast.add({
     severity: 'success',
-    summary: '复制成功',
-    detail: `已复制 ${selectedTokens.length} 条 otpauth:// 协议链接至剪贴板`,
+    summary: t('复制成功'),
+    detail: t('已复制 {count} 条 otpauth:// 协议链接至剪贴板', { count: selectedTokens.length }),
     life: 3000
   })
 }
@@ -207,12 +209,12 @@ function copyBatchUris() {
             <i :class="isSingleMode ? 'pi pi-share-alt' : 'pi pi-download'"></i>
           </div>
           <div class="title-text">
-            <h3>{{ isSingleMode ? '导出单条令牌' : '批量导出令牌' }}</h3>
+            <h3>{{ isSingleMode ? t('导出单条令牌') : t('批量导出令牌') }}</h3>
             <span class="subtitle">
               {{
                 isSingleMode
-                  ? '支持二维码扫码迁移、协议链接与 JSON 备份'
-                  : '自由选择令牌批量导出为 JSON 或纯文本协议列表'
+                  ? t('支持二维码扫码迁移、协议链接与 JSON 备份')
+                  : t('自由选择令牌批量导出为 JSON 或纯文本协议列表')
               }}
             </span>
           </div>
@@ -220,7 +222,7 @@ function copyBatchUris() {
         <button
           class="close-btn"
           @click="emit('update:visible', false)"
-          title="关闭"
+          :title="t('关闭')"
         >
           <i class="pi pi-times"></i>
         </button>
@@ -237,25 +239,25 @@ function copyBatchUris() {
         <!-- QR Code Area -->
         <div class="qr-preview-box">
           <div v-if="singleQrDataUrl" class="qr-wrapper">
-            <img :src="singleQrDataUrl" alt="2FA 二维码" class="qr-img" />
+            <img :src="singleQrDataUrl" :alt="t('2FA 二维码')" class="qr-img" />
             <div class="qr-glow"></div>
           </div>
           <div v-else class="qr-loading">
             <i class="pi pi-spin pi-spinner"></i>
-            <span>正在生成高精度二维码...</span>
+            <span>{{ t('正在生成高精度二维码...') }}</span>
           </div>
           <p class="qr-hint">
             <i class="pi pi-camera"></i>
-            使用手机身份验证器直接扫码录入
+            {{ t('使用手机身份验证器直接扫码录入') }}
           </p>
         </div>
 
         <!-- URI string preview -->
         <div class="uri-box">
-          <span class="uri-label">OTPAUTH 协议 URI：</span>
+          <span class="uri-label">{{ t('OTPAUTH 协议 URI：') }}</span>
           <div class="uri-text-wrapper" @click="copySingleUri">
             <span class="uri-text">{{ singleUri }}</span>
-            <button class="uri-copy-btn" title="复制链接">
+            <button class="uri-copy-btn" :title="t('复制链接')">
               <i class="pi pi-copy"></i>
             </button>
           </div>
@@ -264,13 +266,13 @@ function copyBatchUris() {
         <!-- Single Actions -->
         <div class="modal-actions">
           <Button
-            label="复制协议链接"
+            :label="t('复制协议链接')"
             icon="pi pi-clone"
             class="cyber-action-btn secondary-action"
             @click="copySingleUri"
           />
           <Button
-            label="下载单条 JSON"
+            :label="t('下载单条 JSON')"
             icon="pi pi-download"
             class="cyber-action-btn primary-action"
             @click="downloadSingleJson"
@@ -285,29 +287,29 @@ function copyBatchUris() {
             <div class="cyber-checkbox" :class="{ checked: isAllSelected }">
               <i v-if="isAllSelected" class="pi pi-check"></i>
             </div>
-            <span>全选所有 (已选 {{ selectedIds.length }}/{{ store.tokens.length }})</span>
+            <span>{{ t('全选所有 (已选 {n}/{total})', { n: selectedIds.length, total: store.tokens.length }) }}</span>
           </div>
-          <span class="batch-hint">点击项目进行单选或取消</span>
+          <span class="batch-hint">{{ t('点击项目进行单选或取消') }}</span>
         </div>
 
         <!-- Tokens Checkbox List -->
         <div class="token-selection-list">
           <div
-            v-for="t in store.tokens"
-            :key="t.id"
+            v-for="tk in store.tokens"
+            :key="tk.id"
             class="token-select-item"
-            :class="{ active: selectedIds.includes(t.id) }"
-            @click="toggleItem(t.id)"
+            :class="{ active: selectedIds.includes(tk.id) }"
+            @click="toggleItem(tk.id)"
           >
             <div
               class="cyber-checkbox"
-              :class="{ checked: selectedIds.includes(t.id) }"
+              :class="{ checked: selectedIds.includes(tk.id) }"
             >
-              <i v-if="selectedIds.includes(t.id)" class="pi pi-check"></i>
+              <i v-if="selectedIds.includes(tk.id)" class="pi pi-check"></i>
             </div>
             <div class="item-info">
-              <span class="item-name">{{ t.name }}</span>
-              <span class="item-meta">{{ t.algorithm || 'SHA-1' }} · {{ t.period || 30 }}s</span>
+              <span class="item-name">{{ tk.name }}</span>
+              <span class="item-meta">{{ tk.algorithm || 'SHA-1' }} · {{ tk.period || 30 }}s</span>
             </div>
           </div>
         </div>
@@ -315,14 +317,14 @@ function copyBatchUris() {
         <!-- Batch Actions -->
         <div class="modal-actions">
           <Button
-            label="复制所选协议链接"
+            :label="t('复制所选协议链接')"
             icon="pi pi-clone"
             class="cyber-action-btn secondary-action"
             :disabled="selectedIds.length === 0"
             @click="copyBatchUris"
           />
           <Button
-            :label="`导出所选 JSON (${selectedIds.length})`"
+            :label="t('导出所选 JSON ({count})', { count: selectedIds.length })"
             icon="pi pi-download"
             class="cyber-action-btn primary-action"
             :disabled="selectedIds.length === 0"

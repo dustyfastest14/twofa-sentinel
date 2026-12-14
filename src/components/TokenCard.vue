@@ -3,6 +3,7 @@ import { computed, toRef } from 'vue'
 import Button from 'primevue/button'
 import { useToast } from 'primevue/usetoast'
 import { useTOTP } from '@/composables/useTOTP.js'
+import { useI18n } from '@/stores/localeStore.js'
 
 const props = defineProps({
   token: {
@@ -13,6 +14,7 @@ const props = defineProps({
 
 const emit = defineEmits(['edit', 'delete', 'export'])
 const toast = useToast()
+const { t } = useI18n()
 
 const tokenRef = toRef(props, 'token')
 const { code, remainingSeconds, progress, error } = useTOTP(tokenRef)
@@ -37,8 +39,8 @@ function copyCode() {
   navigator.clipboard.writeText(code.value)
   toast.add({
     severity: 'success',
-    summary: '已复制！',
-    detail: `${props.token.name} 的验证码已存入剪贴板`,
+    summary: t('已复制！'),
+    detail: t('{name} 的验证码已存入剪贴板', { name: props.token.name }),
     life: 2000
   })
 }
@@ -55,16 +57,16 @@ function copyCode() {
       <button
         class="card-action-btn export-btn"
         @click="(e) => emit('export', token)"
-        title="导出 / 二维码"
-        aria-label="导出 / 二维码"
+        :title="t('导出 / 二维码')"
+        :aria-label="t('导出 / 二维码')"
       >
         <i class="pi pi-share-alt"></i>
       </button>
       <button
         class="card-action-btn delete-btn"
         @click="(e) => emit('delete', { token, event: e })"
-        title="删除令牌"
-        aria-label="删除令牌"
+        :title="t('删除令牌')"
+        :aria-label="t('删除令牌')"
       >
         <i class="pi pi-times"></i>
       </button>
@@ -77,6 +79,7 @@ function copyCode() {
         <h3 class="token-name" :title="token.name">{{ token.name }}</h3>
       </div>
       <div class="token-badges">
+        <span v-if="token.group" class="badge group-badge"><i class="pi pi-folder"></i> {{ token.group }}</span>
         <span class="badge algo-badge">{{ token.algorithm || 'SHA-1' }}</span>
         <span class="badge period-badge">{{ token.period || 30 }}s</span>
       </div>
@@ -84,13 +87,13 @@ function copyCode() {
 
     <!-- Card Body -->
     <div class="card-body">
-      <div class="code-box" @click="copyCode" title="点击立即复制">
+      <div class="code-box" @click="copyCode" :title="t('点击立即复制')">
         <div class="code-glow"></div>
         <span v-if="error" class="code-error">{{ error }}</span>
         <span v-else class="code-value">{{ formattedCode }}</span>
         <div class="copy-hint">
           <i class="pi pi-copy"></i>
-          <span>点击复制</span>
+          <span>{{ t('点击复制') }}</span>
         </div>
       </div>
     </div>
@@ -112,14 +115,14 @@ function copyCode() {
           <span class="timer-num">{{ remainingSeconds }}</span>
         </div>
         <div class="timer-meta">
-          <span class="timer-label">实时刷新</span>
-          <span class="timer-status">{{ remainingSeconds <= 5 ? '即将轮换' : '安全有效期' }}</span>
+          <span class="timer-label">{{ t('实时刷新') }}</span>
+          <span class="timer-status">{{ remainingSeconds <= 5 ? t('即将轮换') : t('安全有效期') }}</span>
         </div>
       </div>
 
       <button class="quick-copy-btn" @click="copyCode">
         <i class="pi pi-clone"></i>
-        <span>复制</span>
+        <span>{{ t('复制') }}</span>
       </button>
     </div>
   </div>
@@ -268,6 +271,19 @@ function copyCode() {
   background: rgba(56, 189, 248, 0.12);
   color: #38bdf8;
   border: 1px solid rgba(56, 189, 248, 0.25);
+}
+
+.group-badge {
+  background: rgba(99, 102, 241, 0.12);
+  color: #818cf8;
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.group-badge i {
+  font-size: 0.6rem;
 }
 
 .period-badge {

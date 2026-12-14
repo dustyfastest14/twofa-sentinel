@@ -3,6 +3,7 @@ import { ref, onMounted, onUnmounted } from 'vue'
 import { useTokenStore } from '@/stores/tokenStore.js'
 import { useToast } from 'primevue/usetoast'
 import { eventBus } from '@/utils/eventBus.js'
+import { useI18n } from '@/stores/localeStore.js'
 import Button from 'primevue/button'
 
 defineProps({
@@ -14,6 +15,7 @@ defineProps({
 
 const store = useTokenStore()
 const toast = useToast()
+const { t } = useI18n()
 
 // Native file input ref - most reliable way to trigger file picker
 const fileInputRef = ref(null)
@@ -29,15 +31,15 @@ function onFileSelect(event) {
       const count = store.importTokens(e.target.result, false)
       toast.add({
         severity: 'success',
-        summary: '导入成功',
-        detail: `已成功导入 ${count} 个令牌`,
+        summary: t('导入成功'),
+        detail: t('已成功导入 {count} 个令牌', { count }),
         life: 3000
       })
     } catch (error) {
       toast.add({
         severity: 'error',
-        summary: '导入失败',
-        detail: error.message || '无效的文件格式',
+        summary: t('导入失败'),
+        detail: error.message || t('无效的文件格式'),
         life: 5000
       })
     }
@@ -80,7 +82,7 @@ defineExpose({
   <!-- Styled button matching PrimeVue secondary style -->
   <Button
     v-if="showButton"
-    label="导入备份"
+    :label="t('导入备份')"
     icon="pi pi-upload"
     size="small"
     text

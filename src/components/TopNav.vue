@@ -5,6 +5,7 @@ import ImportUpload from './ImportUpload.vue'
 import AboutDrawer from './AboutDrawer.vue'
 import WebdavModal from './WebdavModal.vue'
 import { useThemeStore } from '@/stores/themeStore.js'
+import { useI18n } from '@/stores/localeStore.js'
 
 const emit = defineEmits(['clear-all', 'export', 'cycle-theme'])
 
@@ -12,14 +13,17 @@ const showAboutDrawer = ref(false)
 const showWebdavModal = ref(false)
 
 const themeStore = useThemeStore()
+const { t, locale, toggle } = useI18n()
 
 const themeIcon = computed(() => {
   return { dark: 'pi pi-moon', light: 'pi pi-sun', system: 'pi pi-desktop' }[themeStore.mode]
 })
 
 const themeLabel = computed(() => {
-  return { dark: '深色', light: '浅色', system: '跟随系统' }[themeStore.mode]
+  return { dark: t('深色'), light: t('浅色'), system: t('跟随系统') }[themeStore.mode]
 })
+
+const localeLabel = computed(() => locale.value === 'zh' ? 'EN' : '中')
 </script>
 
 <template>
@@ -37,14 +41,14 @@ const themeLabel = computed(() => {
 
       <div class="nav-actions desktop-only">
         <Button
-          label="WebDAV 云同步"
+          :label="t('WebDAV 云同步')"
           icon="pi pi-cloud"
           class="cyber-btn cyber-btn-primary"
           size="small"
           @click="showWebdavModal = true"
         />
         <Button
-          label="批量导出"
+          :label="t('批量导出')"
           icon="pi pi-download"
           class="cyber-btn"
           size="small"
@@ -52,7 +56,7 @@ const themeLabel = computed(() => {
         />
         <ImportUpload />
         <Button
-          label="清空"
+          :label="t('清空')"
           icon="pi pi-trash"
           class="cyber-btn cyber-btn-danger"
           size="small"
@@ -60,21 +64,32 @@ const themeLabel = computed(() => {
         />
       </div>
 
+      <!-- Language toggle -->
+      <Button
+        :label="localeLabel"
+        text
+        size="small"
+        class="locale-btn"
+        :title="t('切换语言')"
+        :aria-label="t('切换语言')"
+        @click="toggle()"
+      />
+
       <!-- Theme toggle (always visible, incl. mobile) -->
       <Button
         :icon="themeIcon"
         text
         size="small"
         class="theme-btn"
-        :title="`主题：${themeLabel}（点击切换）`"
-        aria-label="切换主题"
+        :title="t('主题：{label}（点击切换）', { label: themeLabel })"
+        :aria-label="t('切换主题')"
         @click="emit('cycle-theme')"
       />
 
       <!-- About button -->
       <Button
         icon="pi pi-info-circle"
-        label="关于"
+        :label="t('关于')"
         text
         size="small"
         class="about-btn"
@@ -210,6 +225,17 @@ const themeLabel = computed(() => {
 }
 
 .theme-btn:hover {
+  background: var(--bg-hover) !important;
+  color: #38bdf8 !important;
+}
+
+.locale-btn {
+  color: var(--text-muted) !important;
+  font-weight: 700;
+  min-width: 40px;
+}
+
+.locale-btn:hover {
   background: var(--bg-hover) !important;
   color: #38bdf8 !important;
 }
