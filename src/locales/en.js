@@ -57,6 +57,13 @@ export const en = {
   '未分组': 'Ungrouped',
   '全部': 'All',
   '选择或输入新分组': 'Select or type a group',
+  '点击修改分组': 'Click to change group',
+  '修改分组': 'Change Group',
+  '保存': 'Save',
+  '分组已更新': 'Group updated',
+  '已移至分组 {group}': 'Moved to {group}',
+  '已移除分组': 'Removed from group',
+  '未分组': 'Ungrouped',
   '隐私声明：': 'Privacy:',
   '全部密钥经由本地 Web Crypto API 独立处理，绝不上报云端，安全可靠。': 'All secrets are processed locally via the Web Crypto API and never leave your device.',
 

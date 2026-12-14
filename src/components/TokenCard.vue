@@ -1,9 +1,12 @@
 <script setup>
-import { computed, toRef } from 'vue'
+import { ref, computed, toRef } from 'vue'
 import Button from 'primevue/button'
+import Popover from 'primevue/popover'
+import Select from 'primevue/select'
 import { useToast } from 'primevue/usetoast'
 import { useTOTP } from '@/composables/useTOTP.js'
 import { useI18n } from '@/stores/localeStore.js'
+import { useTokenStore } from '@/stores/tokenStore.js'
 
 const props = defineProps({
   token: {
@@ -14,10 +17,34 @@ const props = defineProps({
 
 const emit = defineEmits(['edit', 'delete', 'export'])
 const toast = useToast()
+const store = useTokenStore()
 const { t } = useI18n()
 
 const tokenRef = toRef(props, 'token')
 const { code, remainingSeconds, progress, error } = useTOTP(tokenRef)
+
+// Group editing state
+const groupPopover = ref(null)
+const groupDraft = ref('')
+
+const groupOptions = computed(() => store.groupList.map(g => ({ label: g, value: g })))
+
+function openGroupEdit(event) {
+  groupDraft.value = props.token.group || ''
+  groupPopover.value?.show(event)
+}
+
+function saveGroup() {
+  const group = groupDraft.value.trim()
+  store.updateToken(props.token.id, { group })
+  groupPopover.value?.hide()
+  toast.add({
+    severity: 'success',
+    summary: t('分组已更新'),
+    detail: group ? t('已移至分组 {group}', { group }) : t('已移除分组'),
+    life: 2000
+  })
+}
 
 // Format code with spaces for readability (e.g., "123 456")
 const formattedCode = computed(() => {
@@ -79,7 +106,15 @@ function copyCode() {
         <h3 class="token-name" :title="token.name">{{ token.name }}</h3>
       </div>
       <div class="token-badges">
-        <span v-if="token.group" class="badge group-badge"><i class="pi pi-folder"></i> {{ token.group }}</span>
+        <button
+          class="badge group-badge group-badge-btn"
+          :title="t('点击修改分组')"
+          @click="openGroupEdit"
+        >
+          <i class="pi pi-folder"></i>
+          <span v-if="token.group">{{ token.group }}</span>
+          <span v-else>{{ t('未分组') }}</span>
+        </button>
         <span class="badge algo-badge">{{ token.algorithm || 'SHA-1' }}</span>
         <span class="badge period-badge">{{ token.period || 30 }}s</span>
       </div>
@@ -125,6 +160,37 @@ function copyCode() {
         <span>{{ t('复制') }}</span>
       </button>
     </div>
+
+    <!-- Group edit popover -->
+    <Popover ref="groupPopover">
+      <div class="group-edit">
+        <div class="group-edit-title">{{ t('修改分组') }}</div>
+        <Select
+          v-model="groupDraft"
+          :options="groupOptions"
+          optionLabel="label"
+          optionValue="value"
+          editable
+          :placeholder="t('选择或输入新分组')"
+          class="w-full"
+          size="small"
+        />
+        <div class="group-edit-actions">
+          <Button
+            :label="t('取消')"
+            size="small"
+            text
+            severity="secondary"
+            @click="groupPopover?.hide()"
+          />
+          <Button
+            :label="t('保存')"
+            size="small"
+            @click="saveGroup"
+          />
+        </div>
+      </div>
+    </Popover>
   </div>
 </template>
 
@@ -284,6 +350,36 @@ function copyCode() {
 
 .group-badge i {
   font-size: 0.6rem;
+}
+
+.group-badge-btn {
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.group-badge-btn:hover {
+  background: rgba(99, 102, 241, 0.22);
+  border-color: rgba(99, 102, 241, 0.55);
+}
+
+.group-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.25rem;
+  min-width: 200px;
+}
+
+.group-edit-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.group-edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
 }
 
 .period-badge {
