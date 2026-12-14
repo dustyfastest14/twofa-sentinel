@@ -213,7 +213,7 @@ function onQrError(error) {
 /* QR Scanner Dialog styles */
 .qr-scanner-dialog .p-dialog-header {
   padding: 1rem 1.25rem;
-  border-bottom: 1px solid #e4e4e7;
+  border-bottom: 1px solid var(--border);
 }
 
 .qr-scanner-dialog .p-dialog-content {
@@ -226,7 +226,7 @@ function onQrError(error) {
   gap: 0.5rem;
   font-weight: 600;
   font-size: 1rem;
-  color: #18181b;
+  color: var(--text-primary);
 }
 
 .qr-dialog-header i {
@@ -242,7 +242,7 @@ function onQrError(error) {
   position: relative;
   border-radius: 12px;
   overflow: hidden;
-  background: #18181b;
+  background: var(--bg-app);
 }
 
 .qr-stream {
@@ -320,7 +320,7 @@ function onQrError(error) {
   margin: 0 0 0.5rem;
   font-size: 0.875rem;
   font-weight: 500;
-  color: #3f3f46;
+  color: var(--text-secondary);
 }
 
 .qr-privacy {
@@ -330,7 +330,7 @@ function onQrError(error) {
   gap: 0.375rem;
   margin: 0;
   font-size: 0.75rem;
-  color: #71717a;
+  color: var(--text-faint);
 }
 
 .qr-privacy i {
@@ -356,13 +356,13 @@ function onQrError(error) {
   }
 
   .mobile-speed-dial .p-speeddial-button {
-    background: #18181b !important;
+    background: var(--bg-app) !important;
     border: none !important;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2) !important;
+    box-shadow: 0 4px 16px var(--shadow) !important;
   }
 
   .mobile-speed-dial .p-speeddial-button:hover {
-    background: #27272a !important;
+    background: var(--bg-hover) !important;
   }
 
   .mobile-speed-dial .p-speeddial-button .p-button-icon {

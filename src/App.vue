@@ -1,6 +1,7 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useTokenStore } from '@/stores/tokenStore.js'
+import { useThemeStore } from '@/stores/themeStore.js'
 import { useConfirm } from 'primevue/useconfirm'
 import { useToast } from 'primevue/usetoast'
 import { useRegisterSW } from 'virtual:pwa-register/vue'
@@ -16,6 +17,7 @@ import MobileMenu from '@/components/MobileMenu.vue'
 import ExportModal from '@/components/ExportModal.vue'
 
 const store = useTokenStore()
+const themeStore = useThemeStore()
 const confirm = useConfirm()
 const toast = useToast()
 
@@ -111,6 +113,7 @@ function updateOnlineStatus() {
 
 onMounted(() => {
   store.loadFromStorage()
+  themeStore.init()
   window.addEventListener('online', updateOnlineStatus)
   window.addEventListener('offline', updateOnlineStatus)
   window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt)
@@ -259,6 +262,7 @@ function handleExport() {
       :is-online="isOnline"
       @clear-all="handleDeleteAll"
       @export="handleBatchExport"
+      @cycle-theme="themeStore.cycle()"
     />
 
     <div class="app-layout">
@@ -324,8 +328,8 @@ function handleExport() {
 body {
   margin: 0;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  background: #090a0f;
-  color: #f1f5f9;
+  background: var(--bg-app);
+  color: var(--text-primary);
   min-height: 100vh;
   overflow-x: hidden;
 }
@@ -343,33 +347,33 @@ body {
 }
 
 .p-toast .p-toast-message {
-  background: rgba(15, 23, 42, 0.95) !important;
+  background: var(--bg-surface-2) !important;
   border: 1px solid rgba(56, 189, 248, 0.3) !important;
   backdrop-filter: blur(12px) !important;
-  color: #f8fafc !important;
+  color: var(--text-primary) !important;
   border-radius: 12px !important;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6) !important;
+  box-shadow: 0 10px 30px var(--shadow) !important;
 }
 
 .p-confirmpopup {
-  background: rgba(15, 23, 42, 0.95) !important;
+  background: var(--bg-surface-2) !important;
   border: 1px solid rgba(56, 189, 248, 0.25) !important;
   backdrop-filter: blur(16px) !important;
-  color: #f8fafc !important;
+  color: var(--text-primary) !important;
   border-radius: 12px !important;
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.7) !important;
+  box-shadow: 0 12px 36px var(--shadow) !important;
 }
 
 .p-confirmpopup .p-confirmpopup-content {
-  color: #cbd5e1 !important;
+  color: var(--text-secondary) !important;
   padding: 1rem !important;
 }
 
 /* PrimeVue dark input text styling */
 .p-inputtext {
-  background: rgba(15, 23, 42, 0.8) !important;
+  background: var(--bg-surface-2) !important;
   border: 1px solid rgba(59, 130, 246, 0.25) !important;
-  color: #f8fafc !important;
+  color: var(--text-primary) !important;
   border-radius: 8px !important;
   transition: all 0.2s ease !important;
 }
@@ -380,24 +384,24 @@ body {
 }
 
 .p-select {
-  background: rgba(15, 23, 42, 0.8) !important;
+  background: var(--bg-surface-2) !important;
   border: 1px solid rgba(59, 130, 246, 0.25) !important;
-  color: #f8fafc !important;
+  color: var(--text-primary) !important;
   border-radius: 8px !important;
 }
 
 .p-dialog {
-  background: rgba(15, 23, 42, 0.95) !important;
+  background: var(--bg-surface-2) !important;
   border: 1px solid rgba(56, 189, 248, 0.25) !important;
   backdrop-filter: blur(20px) !important;
-  color: #f8fafc !important;
+  color: var(--text-primary) !important;
   border-radius: 16px !important;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8) !important;
+  box-shadow: 0 20px 50px var(--shadow) !important;
 }
 
 .p-dialog-header {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
-  color: #f8fafc !important;
+  border-bottom: 1px solid var(--border) !important;
+  color: var(--text-primary) !important;
 }
 </style>
 
@@ -407,7 +411,7 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: #090a0f;
+  background: var(--bg-app);
   z-index: 1;
 }
 
@@ -499,14 +503,14 @@ body {
   margin: 0.25rem 0 0;
   font-size: 1.85rem;
   font-weight: 800;
-  color: #f8fafc;
+  color: var(--text-primary);
   letter-spacing: -0.02em;
 }
 
 .page-subtitle {
   margin: 0;
   font-size: 0.875rem;
-  color: #94a3b8;
+  color: var(--text-muted);
 }
 
 /* PWA Banner */

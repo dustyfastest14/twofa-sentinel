@@ -75,10 +75,10 @@ function closeDrawer() {
 /* About Drawer dark styles */
 .about-drawer.p-drawer {
   width: 360px !important;
-  background: rgba(13, 16, 25, 0.98) !important;
+  background: var(--bg-modal) !important;
   border-left: 1px solid rgba(59, 130, 246, 0.2) !important;
   backdrop-filter: blur(20px) !important;
-  color: #f8fafc !important;
+  color: var(--text-primary) !important;
 }
 
 .about-drawer .p-drawer-header {
@@ -98,12 +98,12 @@ function closeDrawer() {
   position: absolute !important;
   top: 1rem !important;
   right: 1rem !important;
-  color: #64748b !important;
+  color: var(--text-faint) !important;
 }
 
 .about-drawer .close-btn:hover {
-  color: #f8fafc !important;
-  background: rgba(255, 255, 255, 0.05) !important;
+  color: var(--text-primary) !important;
+  background: var(--bg-hover) !important;
 }
 
 .about-logo {
@@ -135,7 +135,7 @@ function closeDrawer() {
   font-size: 1.25rem;
   font-weight: 800;
   letter-spacing: 0.05em;
-  color: #f8fafc;
+  color: var(--text-primary);
 }
 
 .version-tag {
@@ -149,7 +149,7 @@ function closeDrawer() {
   text-align: center;
   font-size: 0.85rem;
   line-height: 1.6;
-  color: #94a3b8;
+  color: var(--text-muted);
   margin: 0 0 1.5rem;
 }
 
@@ -163,7 +163,7 @@ function closeDrawer() {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: #cbd5e1;
+  color: var(--text-secondary);
 }
 
 .about-features ul {
@@ -180,11 +180,11 @@ function closeDrawer() {
   align-items: center;
   gap: 0.5rem;
   padding: 0.5rem 0.65rem;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--bg-hover);
+  border: 1px solid var(--border);
   border-radius: 8px;
   font-size: 0.75rem;
-  color: #cbd5e1;
+  color: var(--text-secondary);
 }
 
 .about-features li i {

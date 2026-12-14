@@ -182,7 +182,7 @@ function closeSidebar() {
 <style scoped>
 .sidenav {
   width: 340px;
-  background: rgba(13, 16, 25, 0.95);
+  background: var(--bg-modal);
   backdrop-filter: blur(20px);
   border-right: 1px solid rgba(59, 130, 246, 0.15);
   display: flex;
@@ -199,7 +199,7 @@ function closeSidebar() {
   align-items: center;
   justify-content: space-between;
   padding: 1.25rem 1.5rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid var(--border);
 }
 
 .header-title-box {
@@ -220,15 +220,15 @@ function closeSidebar() {
   font-family: 'Inter', sans-serif;
   font-weight: 700;
   font-size: 0.95rem;
-  color: #f8fafc;
+  color: var(--text-primary);
   letter-spacing: -0.01em;
 }
 
 .close-btn {
-  color: #64748b !important;
+  color: var(--text-faint) !important;
 }
 .close-btn:hover {
-  color: #f8fafc !important;
+  color: var(--text-primary) !important;
 }
 
 .token-form {
@@ -250,7 +250,7 @@ function closeSidebar() {
   gap: 0.35rem;
   font-size: 0.8rem;
   font-weight: 600;
-  color: #94a3b8;
+  color: var(--text-muted);
 }
 
 .form-label i {
@@ -294,9 +294,9 @@ function closeSidebar() {
 }
 
 .submit-btn:disabled {
-  background: rgba(255, 255, 255, 0.05) !important;
-  border-color: rgba(255, 255, 255, 0.08) !important;
-  color: #475569 !important;
+  background: var(--bg-hover) !important;
+  border-color: var(--border) !important;
+  color: var(--text-faint) !important;
   box-shadow: none !important;
 }
 
@@ -320,12 +320,12 @@ function closeSidebar() {
 .security-banner p {
   margin: 0;
   font-size: 0.75rem;
-  color: #94a3b8;
+  color: var(--text-muted);
   line-height: 1.5;
 }
 
 .security-banner p strong {
-  color: #e2e8f0;
+  color: var(--text-secondary);
 }
 
 @media (max-width: 1024px) {
@@ -335,7 +335,7 @@ function closeSidebar() {
     top: 64px;
     height: calc(100vh - 64px);
     z-index: 999;
-    box-shadow: 10px 0 30px rgba(0, 0, 0, 0.7);
+    box-shadow: 10px 0 30px var(--shadow);
     transform: translateX(-100%);
     transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   }

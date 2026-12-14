@@ -337,13 +337,13 @@ function copyBatchUris() {
 <style>
 /* Global Dialog overrides for cyber-export-modal */
 .cyber-export-modal.p-dialog {
-  background: rgba(13, 16, 25, 0.96) !important;
+  background: var(--bg-modal) !important;
   border: 1px solid rgba(59, 130, 246, 0.3) !important;
   backdrop-filter: blur(24px) !important;
   -webkit-backdrop-filter: blur(24px) !important;
   border-radius: 20px !important;
-  color: #f8fafc !important;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8), 0 0 40px rgba(56, 189, 248, 0.15) !important;
+  color: var(--text-primary) !important;
+  box-shadow: 0 20px 60px var(--shadow), 0 0 40px rgba(56, 189, 248, 0.15) !important;
   width: 90vw;
   max-width: 520px;
   overflow: hidden;
@@ -368,7 +368,7 @@ function copyBatchUris() {
   align-items: center;
   justify-content: space-between;
   border-bottom: 1px solid rgba(59, 130, 246, 0.15);
-  background: rgba(10, 12, 18, 0.6);
+  background: var(--bg-code);
 }
 
 .modal-title-group {
@@ -395,13 +395,13 @@ function copyBatchUris() {
   margin: 0;
   font-size: 1.1rem;
   font-weight: 700;
-  color: #f8fafc;
+  color: var(--text-primary);
   letter-spacing: -0.01em;
 }
 
 .title-text .subtitle {
   font-size: 0.75rem;
-  color: #94a3b8;
+  color: var(--text-muted);
   display: block;
   margin-top: 2px;
 }
@@ -410,9 +410,9 @@ function copyBatchUris() {
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #94a3b8;
+  background: var(--bg-hover);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -439,7 +439,7 @@ function copyBatchUris() {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  background: rgba(15, 23, 42, 0.7);
+  background: var(--bg-surface-2);
   padding: 0.4rem 0.85rem;
   border-radius: 100px;
   border: 1px solid rgba(56, 189, 248, 0.25);
@@ -447,7 +447,7 @@ function copyBatchUris() {
 
 .token-name-label {
   font-weight: 700;
-  color: #f1f5f9;
+  color: var(--text-primary);
   font-size: 0.9rem;
 }
 
@@ -481,7 +481,7 @@ function copyBatchUris() {
 
 .qr-wrapper {
   position: relative;
-  background: #ffffff;
+  background: var(--bg-surface);
   padding: 12px;
   border-radius: 16px;
   box-shadow: 0 0 35px rgba(56, 189, 248, 0.25);
@@ -504,9 +504,9 @@ function copyBatchUris() {
   align-items: center;
   justify-content: center;
   gap: 0.75rem;
-  color: #94a3b8;
+  color: var(--text-muted);
   font-size: 0.85rem;
-  background: rgba(15, 23, 42, 0.5);
+  background: var(--bg-surface-2);
   border-radius: 16px;
   border: 1px dashed rgba(56, 189, 248, 0.3);
 }
@@ -519,7 +519,7 @@ function copyBatchUris() {
 .qr-hint {
   margin: 0;
   font-size: 0.8rem;
-  color: #94a3b8;
+  color: var(--text-muted);
   display: flex;
   align-items: center;
   gap: 0.35rem;
@@ -534,7 +534,7 @@ function copyBatchUris() {
 
 .uri-label {
   font-size: 0.75rem;
-  color: #64748b;
+  color: var(--text-faint);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -544,7 +544,7 @@ function copyBatchUris() {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: rgba(10, 12, 18, 0.85);
+  background: var(--bg-code);
   border: 1px solid rgba(59, 130, 246, 0.2);
   border-radius: 10px;
   padding: 0.5rem 0.75rem;
@@ -554,13 +554,13 @@ function copyBatchUris() {
 
 .uri-text-wrapper:hover {
   border-color: #38bdf8;
-  background: rgba(15, 23, 42, 0.95);
+  background: var(--bg-surface-2);
 }
 
 .uri-text {
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.75rem;
-  color: #cbd5e1;
+  color: var(--text-secondary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -590,7 +590,7 @@ function copyBatchUris() {
   align-items: center;
   justify-content: space-between;
   padding-bottom: 0.5rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid var(--border);
 }
 
 .batch-select-stats {
@@ -600,13 +600,13 @@ function copyBatchUris() {
   cursor: pointer;
   font-size: 0.85rem;
   font-weight: 600;
-  color: #e2e8f0;
+  color: var(--text-secondary);
   user-select: none;
 }
 
 .batch-hint {
   font-size: 0.75rem;
-  color: #64748b;
+  color: var(--text-faint);
 }
 
 .token-selection-list {
@@ -631,8 +631,8 @@ function copyBatchUris() {
   align-items: center;
   gap: 0.75rem;
   padding: 0.65rem 0.85rem;
-  background: rgba(15, 23, 42, 0.5);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border);
   border-radius: 10px;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -640,7 +640,7 @@ function copyBatchUris() {
 }
 
 .token-select-item:hover {
-  background: rgba(15, 23, 42, 0.85);
+  background: var(--bg-surface-2);
   border-color: rgba(56, 189, 248, 0.3);
 }
 
@@ -658,12 +658,12 @@ function copyBatchUris() {
 .item-name {
   font-size: 0.88rem;
   font-weight: 600;
-  color: #f8fafc;
+  color: var(--text-primary);
 }
 
 .item-meta {
   font-size: 0.72rem;
-  color: #64748b;
+  color: var(--text-faint);
   font-family: 'JetBrains Mono', monospace;
 }
 
@@ -672,7 +672,7 @@ function copyBatchUris() {
   width: 18px;
   height: 18px;
   border-radius: 5px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid var(--border-strong);
   background: rgba(0, 0, 0, 0.3);
   display: flex;
   align-items: center;
@@ -724,13 +724,13 @@ function copyBatchUris() {
 }
 
 .secondary-action {
-  background: rgba(30, 41, 59, 0.8) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  color: #cbd5e1 !important;
+  background: var(--bg-surface-2) !important;
+  border: 1px solid var(--border-strong) !important;
+  color: var(--text-secondary) !important;
 }
 
 .secondary-action:hover:not(:disabled) {
-  background: rgba(51, 65, 85, 0.8) !important;
+  background: var(--bg-surface-2) !important;
   color: #ffffff !important;
   border-color: rgba(56, 189, 248, 0.3) !important;
 }

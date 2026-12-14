@@ -8,6 +8,9 @@ import { definePreset } from '@primeuix/themes'
 
 import App from './App.vue'
 
+// Theme CSS variables (light/dark via `.dark` class on <html>)
+import './styles/theme.css'
+
 // Custom preset with blue primary colors
 const BluePreset = definePreset(Lara, {
     semantic: {
@@ -42,7 +45,7 @@ app.use(PrimeVue, {
     theme: {
         preset: BluePreset,
         options: {
-            darkModeSelector: '.dark-mode'
+            darkModeSelector: '.dark'
         }
     }
 })

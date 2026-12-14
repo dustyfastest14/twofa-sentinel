@@ -1,14 +1,25 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import Button from 'primevue/button'
 import ImportUpload from './ImportUpload.vue'
 import AboutDrawer from './AboutDrawer.vue'
 import WebdavModal from './WebdavModal.vue'
+import { useThemeStore } from '@/stores/themeStore.js'
 
-const emit = defineEmits(['clear-all', 'export'])
+const emit = defineEmits(['clear-all', 'export', 'cycle-theme'])
 
 const showAboutDrawer = ref(false)
 const showWebdavModal = ref(false)
+
+const themeStore = useThemeStore()
+
+const themeIcon = computed(() => {
+  return { dark: 'pi pi-moon', light: 'pi pi-sun', system: 'pi pi-desktop' }[themeStore.mode]
+})
+
+const themeLabel = computed(() => {
+  return { dark: '深色', light: '浅色', system: '跟随系统' }[themeStore.mode]
+})
 </script>
 
 <template>
@@ -49,6 +60,17 @@ const showWebdavModal = ref(false)
         />
       </div>
 
+      <!-- Theme toggle (always visible, incl. mobile) -->
+      <Button
+        :icon="themeIcon"
+        text
+        size="small"
+        class="theme-btn"
+        :title="`主题：${themeLabel}（点击切换）`"
+        aria-label="切换主题"
+        @click="emit('cycle-theme')"
+      />
+
       <!-- About button -->
       <Button
         icon="pi pi-info-circle"
@@ -70,14 +92,14 @@ const showWebdavModal = ref(false)
 
 <style scoped>
 .top-nav {
-  background: rgba(10, 12, 18, 0.85);
+  background: var(--bg-code);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border-bottom: 1px solid rgba(59, 130, 246, 0.15);
   position: sticky;
   top: 0;
   z-index: 1000;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 4px 20px var(--shadow);
 }
 
 .nav-content {
@@ -118,9 +140,9 @@ const showWebdavModal = ref(false)
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.95rem;
   font-weight: 800;
-  color: #f8fafc;
+  color: var(--text-primary);
   letter-spacing: 0.08em;
-  background: linear-gradient(90deg, #ffffff, #93c5fd);
+  background: linear-gradient(90deg, var(--text-primary), #38bdf8);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -140,9 +162,9 @@ const showWebdavModal = ref(false)
 }
 
 .cyber-btn {
-  background: rgba(255, 255, 255, 0.04) !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  color: #cbd5e1 !important;
+  background: var(--bg-hover) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text-secondary) !important;
   font-size: 0.8125rem !important;
   font-weight: 500 !important;
   border-radius: 8px !important;
@@ -151,8 +173,8 @@ const showWebdavModal = ref(false)
 }
 
 .cyber-btn:hover {
-  background: rgba(255, 255, 255, 0.08) !important;
-  border-color: rgba(255, 255, 255, 0.2) !important;
+  background: var(--bg-hover) !important;
+  border-color: var(--border-strong) !important;
   color: #ffffff !important;
 }
 
@@ -175,12 +197,21 @@ const showWebdavModal = ref(false)
 }
 
 .about-btn {
-  color: #94a3b8 !important;
+  color: var(--text-muted) !important;
 }
 
 .about-btn:hover {
-  background: rgba(255, 255, 255, 0.06) !important;
+  background: var(--bg-hover) !important;
   color: #ffffff !important;
+}
+
+.theme-btn {
+  color: var(--text-muted) !important;
+}
+
+.theme-btn:hover {
+  background: var(--bg-hover) !important;
+  color: #38bdf8 !important;
 }
 
 @media (max-width: 1024px) {

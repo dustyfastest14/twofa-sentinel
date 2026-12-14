@@ -276,12 +276,12 @@ function confirmDownload(event) {
 .form-group label {
   font-size: 0.8rem;
   font-weight: 600;
-  color: #cbd5e1;
+  color: var(--text-secondary);
 }
 
 .sub-hint {
   font-size: 0.7rem;
-  color: #64748b;
+  color: var(--text-faint);
 }
 
 .form-row {
@@ -315,17 +315,17 @@ function confirmDownload(event) {
 
 .cyber-download-btn {
   flex: 1;
-  background: rgba(255, 255, 255, 0.05) !important;
-  border: 1px solid rgba(255, 255, 255, 0.15) !important;
-  color: #e2e8f0 !important;
+  background: var(--bg-hover) !important;
+  border: 1px solid var(--border-strong) !important;
+  color: var(--text-secondary) !important;
   font-weight: 600 !important;
   border-radius: 8px !important;
   padding: 0.6rem !important;
 }
 
 .cyber-download-btn:hover {
-  background: rgba(255, 255, 255, 0.1) !important;
-  border-color: rgba(255, 255, 255, 0.3) !important;
+  background: var(--bg-hover) !important;
+  border-color: var(--border-strong) !important;
 }
 
 .security-card {
@@ -347,7 +347,7 @@ function confirmDownload(event) {
 .security-card p {
   margin: 0;
   font-size: 0.75rem;
-  color: #94a3b8;
+  color: var(--text-muted);
   line-height: 1.5;
 }
 

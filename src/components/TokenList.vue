@@ -91,7 +91,7 @@ const hasTokens = computed(() => props.tokens.length > 0)
   justify-content: center;
   width: 88px;
   height: 88px;
-  background: radial-gradient(circle, rgba(14, 165, 233, 0.15) 0%, rgba(15, 23, 42, 0.4) 100%);
+  background: radial-gradient(circle, rgba(14, 165, 233, 0.15) 0%, var(--bg-surface-2) 100%);
   border: 1px solid rgba(56, 189, 248, 0.3);
   border-radius: 50%;
   margin-bottom: 1.75rem;
@@ -108,14 +108,14 @@ const hasTokens = computed(() => props.tokens.length > 0)
   margin: 0 0 0.5rem;
   font-size: 1.25rem;
   font-weight: 700;
-  color: #f8fafc;
+  color: var(--text-primary);
   letter-spacing: -0.01em;
 }
 
 .empty-description {
   margin: 0 0 1.5rem;
   font-size: 0.85rem;
-  color: #94a3b8;
+  color: var(--text-muted);
   line-height: 1.5;
 }
 

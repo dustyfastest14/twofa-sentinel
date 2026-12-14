@@ -1,0 +1,64 @@
+/* ---------------------------------------------------------------------------
+ * Theme variables for 2FA Sentinel.
+ * The rendered theme is driven by the `dark` class on <html>:
+ *   - light (default, no .dark)  -> light values below
+ *   - dark  (.dark on <html>)    -> dark values below
+ * ------------------------------------------------------------------------- */
+
+:root {
+  color-scheme: light;
+
+  /* Backgrounds */
+  --bg-app: #f4f6fb;
+  --bg-surface: #ffffff;
+  --bg-surface-2: #ffffff;
+  --bg-modal: #ffffff;
+  --bg-code: #f1f5f9;
+  --bg-hover: rgba(15, 23, 42, 0.05);
+
+  /* Text */
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --text-faint: #94a3b8;
+
+  /* Borders & shadows */
+  --border: rgba(15, 23, 42, 0.12);
+  --border-strong: rgba(15, 23, 42, 0.22);
+  --border-brand: rgba(2, 132, 199, 0.35);
+  --shadow: rgba(15, 23, 42, 0.12);
+
+  /* Brand */
+  --brand: #0284c7;
+  --brand-bright: #0284c7;
+  --brand-deep: #2563eb;
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Backgrounds */
+  --bg-app: #090a0f;
+  --bg-surface: rgba(18, 20, 29, 0.75);
+  --bg-surface-2: rgba(15, 23, 42, 0.8);
+  --bg-modal: rgba(13, 16, 25, 0.96);
+  --bg-code: rgba(10, 12, 18, 0.85);
+  --bg-hover: rgba(255, 255, 255, 0.05);
+
+  /* Text */
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-faint: #64748b;
+
+  /* Borders & shadows */
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.15);
+  --border-brand: rgba(56, 189, 248, 0.3);
+  --shadow: rgba(0, 0, 0, 0.6);
+
+  /* Brand */
+  --brand: #38bdf8;
+  --brand-bright: #38bdf8;
+  --brand-deep: #0284c7;
+}

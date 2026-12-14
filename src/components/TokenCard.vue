@@ -128,14 +128,14 @@ function copyCode() {
 <style scoped>
 .tech-card {
   position: relative;
-  background: rgba(18, 20, 29, 0.75);
+  background: var(--bg-surface);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid rgba(59, 130, 246, 0.2);
   border-radius: 16px;
   overflow: hidden;
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  box-shadow: 0 8px 32px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 .tech-card:hover {
@@ -183,10 +183,10 @@ function copyCode() {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--bg-hover);
+  border: 1px solid var(--border);
   border-radius: 8px;
-  color: #64748b;
+  color: var(--text-faint);
   cursor: pointer;
   opacity: 0.5;
   transition: all 0.2s ease;
@@ -243,7 +243,7 @@ function copyCode() {
   margin: 0;
   font-size: 1rem;
   font-weight: 600;
-  color: #f1f5f9;
+  color: var(--text-primary);
   letter-spacing: -0.01em;
   white-space: nowrap;
   overflow: hidden;
@@ -287,7 +287,7 @@ function copyCode() {
   cursor: pointer;
   padding: 1.15rem 1rem;
   border-radius: 12px;
-  background: rgba(10, 12, 18, 0.85);
+  background: var(--bg-code);
   border: 1px solid rgba(59, 130, 246, 0.25);
   display: flex;
   flex-direction: column;
@@ -306,7 +306,7 @@ function copyCode() {
 }
 
 .code-box:hover {
-  background: rgba(15, 23, 42, 0.95);
+  background: var(--bg-surface-2);
   border-color: #38bdf8;
   box-shadow: 0 0 20px rgba(56, 189, 248, 0.2);
   transform: scale(1.01);
@@ -321,7 +321,7 @@ function copyCode() {
   font-size: 2.25rem;
   font-weight: 800;
   letter-spacing: 0.15em;
-  color: #f8fafc;
+  color: var(--text-primary);
   text-shadow: 0 0 12px rgba(255, 255, 255, 0.4), 0 0 24px rgba(56, 189, 248, 0.3);
   z-index: 1;
 }
@@ -336,7 +336,7 @@ function copyCode() {
   align-items: center;
   gap: 0.3rem;
   font-size: 0.65rem;
-  color: #64748b;
+  color: var(--text-faint);
   text-transform: uppercase;
   letter-spacing: 0.08em;
   font-weight: 600;
@@ -359,8 +359,8 @@ function copyCode() {
   align-items: center;
   justify-content: space-between;
   padding: 0.75rem 1.25rem;
-  background: rgba(10, 12, 18, 0.6);
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  background: var(--bg-code);
+  border-top: 1px solid var(--border);
 }
 
 .timer-wrapper {
@@ -384,7 +384,7 @@ function copyCode() {
 
 .timer-bg {
   fill: none;
-  stroke: rgba(255, 255, 255, 0.08);
+  stroke: var(--border);
   stroke-width: 3;
 }
 
@@ -406,7 +406,7 @@ function copyCode() {
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.75rem;
   font-weight: 700;
-  color: #94a3b8;
+  color: var(--text-muted);
 }
 
 .warning-mode .timer-num {
@@ -420,7 +420,7 @@ function copyCode() {
 
 .timer-label {
   font-size: 0.65rem;
-  color: #64748b;
+  color: var(--text-faint);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
@@ -428,7 +428,7 @@ function copyCode() {
 .timer-status {
   font-size: 0.75rem;
   font-weight: 600;
-  color: #cbd5e1;
+  color: var(--text-secondary);
 }
 
 .warning-mode .timer-status {
@@ -440,10 +440,10 @@ function copyCode() {
   align-items: center;
   gap: 0.35rem;
   padding: 0.4rem 0.75rem;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--bg-hover);
+  border: 1px solid var(--border);
   border-radius: 8px;
-  color: #94a3b8;
+  color: var(--text-muted);
   font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
